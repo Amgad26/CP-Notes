@@ -1,4 +1,3 @@
-
 # STL — Map and Unordered Map
 
 > [!info]

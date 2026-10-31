@@ -26,15 +26,15 @@ pre[i][j] += pre[i][j - 1];
 pre[i][j] += pre[i - 1][j];
 ```
 
-**STEP 4 — Calculate the answer** (submatrix sum with corners `Up-Left = (U, L)` and `Down-Right = (D, R)`)
+**STEP 4 — Calculate the answer** (submatrix sum with corners `Up-Left = (x1, y1)` and `Down-Right = (x2, y2)`)
 ```cpp
-Ans = pre[D][R]
-    - pre[D][L - 1]
-    - pre[U - 1][R]
-    + pre[U - 1][L - 1];
+Ans = pre[x2][y2]
+    - pre[x2][y1 - 1]
+    - pre[x1 - 1][y2]
+    + pre[x1 - 1][y1 - 1];
 ```
 
-> The `+ pre[U-1][L-1]` term corrects for the region subtracted **twice** by the two subtraction terms (inclusion-exclusion principle).
+> The `+ pre[x1-1][y1-1]` term corrects for the region subtracted **twice** by the two subtraction terms (inclusion-exclusion principle).
 
 ---
 
@@ -68,27 +68,27 @@ for (int i = 1; i <= n; i++)
 
 ---
 
-## 4. Query: Submatrix Sum [U, L] to [D, R]
+## 4. Query: Submatrix Sum [x1, y1] to [x2, y2]
 
 ```cpp
-int query(int U, int L, int D, int R) {
-    return pre[D][R]
-         - pre[D][L - 1]
-         - pre[U - 1][R]
-         + pre[U - 1][L - 1];
+int query(int x1, int y1, int x2, int y2) {
+    return pre[x2][y2]
+         - pre[x2][y1 - 1]
+         - pre[x1 - 1][y2]
+         + pre[x1 - 1][y1 - 1];
 }
 ```
 
-- `U, L` = Up (top row), Left (left column) of the rectangle
-- `D, R` = Down (bottom row), Right (right column) of the rectangle
-- **1-indexing is strongly recommended** here so `L - 1` and `U - 1` never go negative.
+- `x1, y1` = top row and left column of the rectangle (its Up-Left corner)
+- `x2, y2` = bottom row and right column of the rectangle (its Down-Right corner)
+- **1-indexing is strongly recommended** here so `y1 - 1` and `x1 - 1` never go negative.
 
 ### Visual Intuition (Inclusion-Exclusion)
 ```
-pre[D][R]        -> everything from (0,0) to (D,R)
-- pre[D][L-1]    -> remove everything left of the rectangle
-- pre[U-1][R]    -> remove everything above the rectangle
-+ pre[U-1][L-1]  -> add back the top-left corner (removed twice above)
+pre[x2][y2]          -> everything from (0,0) to (x2,y2)
+- pre[x2][y1-1]      -> remove everything left of the rectangle
+- pre[x1-1][y2]      -> remove everything above the rectangle
++ pre[x1-1][y1-1]    -> add back the top-left corner (removed twice above)
 ```
 
 ---
@@ -111,8 +111,8 @@ void build() {
     }
 }
 
-int query(int U, int L, int D, int R) {
-    return pre[D][R] - pre[D][L - 1] - pre[U - 1][R] + pre[U - 1][L - 1];
+int query(int x1, int y1, int x2, int y2) {
+    return pre[x2][y2] - pre[x2][y1 - 1] - pre[x1 - 1][y2] + pre[x1 - 1][y1 - 1];
 }
 
 int main() {
@@ -126,9 +126,9 @@ int main() {
     int q;
     cin >> q;
     while (q--) {
-        int U, L, D, R;
-        cin >> U >> L >> D >> R;
-        cout << query(U, L, D, R) << "\n";
+        int x1, y1, x2, y2;
+        cin >> x1 >> y1 >> x2 >> y2;
+        cout << query(x1, y1, x2, y2) << "\n";
     }
 }
 ```
@@ -137,7 +137,7 @@ int main() {
 
 ## 6. 2D Partial Sum (2D Difference Array)
 
-Used when you need to apply **many rectangular range updates** (add `val` to every cell in the rectangle `[U,L]` to `[D,R]`) efficiently, then read the final matrix **once** at the end — same motivation as the 1D difference array, extended to 2D.
+Used when you need to apply **many rectangular range updates** (add `val` to every cell in the rectangle `[x1,y1]` to `[x2,y2]`) efficiently, then read the final matrix **once** at the end — same motivation as the 1D difference array, extended to 2D.
 
 ### 2D Partial Sum Steps (from original notes)
 
@@ -148,10 +148,10 @@ int update[N][N];
 
 **STEP 2 — Update the array**
 ```cpp
-update[U][L]++;
-update[D + 1][L]--;
-update[U][R + 1]--;
-update[D + 1][R + 1]++;
+update[x1][y1]++;
+update[x2 + 1][y1]--;
+update[x1][y2 + 1]--;
+update[x2 + 1][y2 + 1]++;
 ```
 
 **STEP 3 — Do Prefix sum for update array** (2D prefix sum, same as Section 2/3 above)
@@ -167,12 +167,12 @@ arr[i][j] += update[i][j];
 ```
 
 ### Why the 4-Corner Trick Works (Inclusion-Exclusion again)
-- `+val` at `(U, L)`: "start adding val from here, extending right and down"
-- `-val` at `(D+1, L)`: "cancel the downward effect past row D"
-- `-val` at `(U, R+1)`: "cancel the rightward effect past column R"
-- `+val` at `(D+1, R+1)`: "add back — this region was cancelled twice by the two subtractions above"
+- `+val` at `(x1, y1)`: "start adding val from here, extending right and down"
+- `-val` at `(x2+1, y1)`: "cancel the downward effect past row x2"
+- `-val` at `(x1, y2+1)`: "cancel the rightward effect past column y2"
+- `+val` at `(x2+1, y2+1)`: "add back — this region was cancelled twice by the two subtractions above"
 
-After the 2D prefix-sum pass, exactly the rectangle `[U,L]` → `[D,R]` ends up with `+val` added, and everywhere else nets to zero.
+After the 2D prefix-sum pass, exactly the rectangle `[x1,y1]` → `[x2,y2]` ends up with `+val` added, and everywhere else nets to zero.
 
 ### Full Working Example: 2D Partial Sum
 ```cpp
@@ -188,13 +188,13 @@ int main() {
     int q;
     cin >> q;
     while (q--) {
-        int U, L, D, R, val;
-        cin >> U >> L >> D >> R >> val;
+        int x1, y1, x2, y2, val;
+        cin >> x1 >> y1 >> x2 >> y2 >> val;
 
-        update[U][L]         += val;
-        update[D + 1][L]     -= val;
-        update[U][R + 1]     -= val;
-        update[D + 1][R + 1] += val;
+        update[x1][y1]         += val;
+        update[x2 + 1][y1]     -= val;
+        update[x1][y2 + 1]     -= val;
+        update[x2 + 1][y2 + 1] += val;
     }
 
     // STEP 3: 2D prefix sum on the update array
@@ -233,8 +233,8 @@ int main() {
 
 ## 8. Key Tips / Gotchas
 
-- **Always use 1-indexing** for both prefix and difference arrays in 2D — this avoids constant special-casing for `U-1`, `L-1`, `D+1`, `R+1` going out of bounds.
-- Make array size `(N+2) x (N+2)` (extra padding) to safely handle `D+1`/`R+1` when `D` or `R` equals `n` or `m`.
+- **Always use 1-indexing** for both prefix and difference arrays in 2D — this avoids constant special-casing for `x1-1`, `y1-1`, `x2+1`, `y2+1` going out of bounds.
+- Make array size `(N+2) x (N+2)` (extra padding) to safely handle `x2+1`/`y2+1` when `x2` or `y2` equals `n` or `m`.
 - Don't forget **all 4 corners** in the difference-array update — missing any one of the four breaks the inclusion-exclusion cancellation.
 - The **order matters**: for 2D partial sum, you must do the update markers first, **then** run the full 2D prefix sum pass — doing it in the wrong order gives garbage.
 - Use `long long` if the grid values or number of updates are large (sums can overflow `int` quickly in 2D).
@@ -247,7 +247,7 @@ int main() {
 
 | Technique | Build | Query / Effect |
 |---|---|---|
-| 2D Prefix Sum | `pre[i][j] = arr[i][j] + pre[i-1][j] + pre[i][j-1] - pre[i-1][j-1]` | `pre[D][R] - pre[D][L-1] - pre[U-1][R] + pre[U-1][L-1]` = sum of rectangle `[U,L]`→`[D,R]` |
-| 2D Partial Sum (Diff Array) | 4-corner update: `update[U][L]++; update[D+1][L]--; update[U][R+1]--; update[D+1][R+1]++;` then 2D prefix sum on `update` | Adds `val` to every cell in rectangle `[U,L]`→`[D,R]` in O(1) per update, final grid in O(n·m) |
+| 2D Prefix Sum | `pre[i][j] = arr[i][j] + pre[i-1][j] + pre[i][j-1] - pre[i-1][j-1]` | `pre[x2][y2] - pre[x2][y1-1] - pre[x1-1][y2] + pre[x1-1][y1-1]` = sum of rectangle `[x1,y1]`→`[x2,y2]` |
+| 2D Partial Sum (Diff Array) | 4-corner update: `update[x1][y1]++; update[x2+1][y1]--; update[x1][y2+1]--; update[x2+1][y2+1]++;` then 2D prefix sum on `update` | Adds `val` to every cell in rectangle `[x1,y1]`→`[x2,y2]` in O(1) per update, final grid in O(n·m) |
 
 ---

@@ -7,14 +7,14 @@
 2. [[Basics/IO and Precision|IO and Precision]]
 3. [[Basics/Data Type Limits|Data Type Limits]]
 4. [[Basics/Ternary Operator|Ternary Operator]]
-5. [[Basics/Arrays and Vectors|Arrays and Vectors]]
+5. [[CP-Notes/STLs/Arrays and Vectors|Arrays and Vectors]]
 6. [[Basics/Strings|Strings]]
 7. [[Basics/ASCII Table|ASCII Table]]
 8. [[Basics/Casting|Casting]]
-9. [[Basics/Set|Set]]
-10. [[Basics/Map|Map]]
-11. [[Basics/Stack|Stack]]
-12. [[Basics/Queue|Queue]]
+9. [[Set|Set]]
+10. [[Map|Map]]
+11. [[Stack|Stack]]
+12. [[Queue|Queue]]
 
 ### 📂 Section 2: Algebra
 1. [[Algebra/Modular Arithmetic|Modular Arithmetic]]
@@ -55,7 +55,7 @@
 <div style="page-break-after: always;"></div>
 ///
 
-![[Basics/Arrays and Vectors]]
+![[CP-Notes/STLs/Arrays and Vectors]]
 <div style="page-break-after: always;"></div>
 ///
 
@@ -71,19 +71,19 @@
 <div style="page-break-after: always;"></div>
 ///
 
-![[Basics/Set]]
+![[Set]]
 <div style="page-break-after: always;"></div>
 ///
 
-![[Basics/Map]]
+![[Map]]
 <div style="page-break-after: always;"></div>
 ///
 
-![[Basics/Stack]]
+![[Stack]]
 <div style="page-break-after: always;"></div>
 ///
 
-![[Basics/Queue]]
+![[Queue]]
 <div style="page-break-after: always;"></div>
 ///
 
